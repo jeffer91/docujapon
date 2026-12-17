@@ -5,7 +5,8 @@
   "description": "Gestión documental académica",
   "main": "main.cjs",
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "test": "node --test"
   },
   "devDependencies": {
     "electron": "^39.0.0"
