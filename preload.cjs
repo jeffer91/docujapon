@@ -1,0 +1,1 @@
+const {contextBridge,ipcRenderer}=require('electron');contextBridge.exposeInMainWorld('docu',{read:()=>ipcRenderer.invoke('settings:read'),save:d=>ipcRenderer.invoke('settings:save',d),logo:()=>ipcRenderer.invoke('logo:choose')});
