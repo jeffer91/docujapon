@@ -11,9 +11,10 @@ function groupLines(items,tolerance=2.4){
  return rows.map(r=>({...r,text:r.items.sort((a,b)=>a.x-b.x).map(i=>i.str).join(' ').trim()}));
 }
 function parsePages(pages){
- const rows=[],warnings=[];let fullName='',id='',career='',surnames='',givenNames='',isDraft=false;
+ const rows=[],warnings=[];let fullName='',id='',career='',surnames='',givenNames='',isDraft=false,declaredAverage=null;
  for(let pi=0;pi<pages.length;pi++){
   const {items,width}=pages[pi];const lines=groupLines(items);
+  for(const line of lines){const m=line.text.match(/\bPROMEDIO\s+(?:DE\s+)?(?:NOTAS|GENERAL|SGA)\s*:?\s*(\d+(?:[.,]\d+)?)/i);if(m){const v=validNumber(m[1]);if(v!==null&&v<=10){if(declaredAverage!==null&&declaredAverage!==v)warnings.push('Se encontraron promedios declarados distintos.');else declaredAverage=v;}}}
   if(lines.some(l=>/BORRADOR|NO V[ÁA]LIDO COMO DOCUMENTO OFICIAL/i.test(l.text)))isDraft=true;
   if(!fullName){
    const identity=lines.find(l=>/\b(?:APELLIDOS|ESTUDIANTE)\s*:/i.test(l.text));
@@ -52,7 +53,7 @@ function parsePages(pages){
  if(!rows.length)throw Error('No se encontraron filas legibles en el PDF. Se requiere un récord con texto seleccionable y tabla reconocible; un escaneo debe convertirse mediante OCR antes de cargarlo.');
  if(!fullName||!id)warnings.push('No se pudo leer la identidad completa del PDF. No se transferirán notas sin coincidencia de identidad.');
  if(isDraft)warnings.push('El PDF es un borrador; no se utilizará como respaldo de notas.');
- return {fullName,id,career,surnames,givenNames,isDraft,rows,warnings,pageCount:pages.length};
+ return {fullName,id,career,surnames,givenNames,isDraft,declaredAverage,rows,warnings,pageCount:pages.length};
 }
 async function readPreviousPDF(buffer,name){
  if(!Buffer.isBuffer(buffer)||buffer.length>15*1024*1024||buffer.subarray(0,5).toString()!=='%PDF-')throw Error('Seleccione un PDF válido de hasta 15 MB.');
