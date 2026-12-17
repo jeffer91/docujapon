@@ -1,0 +1,13 @@
+{
+  "name": "docujapon",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Gestión documental académica",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^39.0.0"
+  }
+}
