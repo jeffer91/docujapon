@@ -16,12 +16,12 @@ function parseSGA(raw){
    if(number(c[1])!==null)splitLastNumeric(0);
    splitLastNumeric(4);
    if(c.length<13||!c[0]||number(c[1])===null||number(c[2])===null||! /^(APROBADA|REPROBADA|PENDIENTE|RETIRADA|CURSANDO)$/.test(norm(c[12])))return false;
-   const subj=c[0].split('\n').map(s=>s.trim()).filter(Boolean), levelIdx=subj.findIndex(s=>/NIVEL|^MODULO|NO CONSTA EN MALLA/i.test(norm(s)));
+   const subj=c[0].split('\n').map(s=>s.trim()).filter(Boolean), levelIdx=subj.findIndex((s,i)=>i>0&&/\bNIVEL\b|^MODULO|NO CONSTA EN MALLA/i.test(norm(s)));
    const level=levelIdx>=0?subj.splice(levelIdx).join(' '):'';
    const p=c[4].split('\n').map(s=>s.trim()).filter(Boolean), period=p.find(s=>/^PERIODO/i.test(norm(s)))||'';
    const rawGrade=number(c[5]), include=norm(c[11])==='SI', convalidation=c[9];
    const ungraded=rawGrade===0&&norm(convalidation)!=='NO'&&!include;
-   const row={subject:subj.join(' '),level,credits:number(c[1]).toFixed(4),hours:number(c[2]),quality:c[3],period,enrollment:(level.match(/(\d+)\s*MAT/i)||[])[1]||(/NORMAL/i.test(p[0]||'')?'1':''),grade:ungraded?'—':rawGrade===null?'—':rawGrade.toFixed(2),sourceGrade:rawGrade,attendance:c[6],date:c[7],absence:c[8],convalidation,countsCredits:c[10],include,status:c[12],professorPeriod:c[4],ungraded};
+   const row={subject:subj.join(' '),level,credits:number(c[1]).toFixed(4),hours:number(c[2]),quality:c[3],period,enrollment:(level.match(/(\d+)\s*MAT/i)||[])[1]||(norm(convalidation)!=='NO'&&norm(convalidation)!==''?'0':(/NORMAL|ARRASTRE/i.test(p[0]||'')?'1':'')),grade:ungraded?'—':rawGrade===null?'—':rawGrade.toFixed(2),sourceGrade:rawGrade,attendance:c[6],date:c[7],absence:c[8],convalidation,countsCredits:c[10],include,status:c[12],professorPeriod:c[4],ungraded};
    if(rawGrade===null||rawGrade>10){row.grade='—';row.sourceGrade=null;warnings.push('Nota no válida o ausente: '+row.subject);}
    const id=JSON.stringify(row);if(!seen.has(id)){seen.add(id);rows.push(row);}return true;
  }
